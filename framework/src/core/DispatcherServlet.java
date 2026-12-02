@@ -122,7 +122,6 @@ public class DispatcherServlet extends HttpServlet {
                 Object[] args = utils.ControllerUtils.buildArguments(method, request, response);
                 Object result = method.invoke(controllerInstance, args);
 
-
                 for (Object arg : args) {
                     if (arg instanceof utils.MySession) {
                         utils.ControllerUtils.saveSession((utils.MySession) arg, request);
@@ -139,6 +138,18 @@ public class DispatcherServlet extends HttpServlet {
 
                     if (response.isCommitted()) {
                         throw new ServletException("Impossible de forward : la réponse est déjà commitée");
+                    }
+
+                    if (mv.getView().startsWith("redirect:")) {
+                        String cible = mv.getView().substring("redirect:".length());
+                        try {
+                            if (cible.startsWith("/")) {
+                                cible = request.getContextPath() + cible;
+                                response.sendRedirect(cible);
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                     }
 
                     response.resetBuffer();

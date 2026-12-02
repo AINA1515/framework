@@ -39,9 +39,9 @@ public class ControllerUtils {
             if (directory.exists() && directory.isDirectory()) {
                 java.io.File[] files = directory.listFiles();
                 if (files != null) {
-                Object service = ctx.getBean(f.getType()); // service (singleton Spring)
-                f.setAccessible(true);
-                f.set(controller, service);
+                // Object service = ctx.getBean(f.getType()); // service (singleton Spring)
+                // f.setAccessible(true);
+                // f.set(controller, service);
 
                     for (java.io.File file : files) {
                         if (file.isFile() && file.getName().endsWith(".class")) {
