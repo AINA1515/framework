@@ -39,6 +39,10 @@ public class ControllerUtils {
             if (directory.exists() && directory.isDirectory()) {
                 java.io.File[] files = directory.listFiles();
                 if (files != null) {
+                Object service = ctx.getBean(f.getType()); // service (singleton Spring)
+                f.setAccessible(true);
+                f.set(controller, service);
+
                     for (java.io.File file : files) {
                         if (file.isFile() && file.getName().endsWith(".class")) {
                             String className = file.getName().substring(0, file.getName().length() - 6);
@@ -371,24 +375,29 @@ public class ControllerUtils {
     }
 
     // SINGLETON
-    public static Object createController(Class<?> c, WebApplicationContext springContext) {
+    public static Object createController(Class<?> clazz, WebApplicationContext ctx) {
         try {
-            System.out.println("Controller cree : " + c.getName());
+            Object controller = clazz.getDeclaredConstructor().newInstance();
 
-            Object instance = c.getDeclaredConstructor().newInstance();
+            for (Field f : clazz.getDeclaredFields()) {
+                if (!f.isAnnotationPresent(Injection.class))
+                    continue;
 
-            for (Field field : c.getDeclaredFields()) {
-                if (field.isAnnotationPresent(Injection.class)) {
-                    Object bean = springContext.getBean(field.getType());
-                    field.setAccessible(true);
-                    field.set(instance, bean);
+                Object service = ctx.getBean(f.getType()); // service (singleton Spring)
+                f.setAccessible(true);
+                f.set(controller, service);
+
+                // on entre dans le service pour injecter ses repositories
+                for (Field sf : service.getClass().getDeclaredFields()) {
+                    if (sf.isAnnotationPresent(Injection.class)) {
+                        sf.setAccessible(true);
+                        sf.set(service, ctx.getBean(sf.getType())); // repository
+                    }
                 }
             }
-            return instance;
-
+            return controller;
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Impossible de creer le controleur " + c.getName(), e);
+            throw new IllegalStateException("Impossible de creer le controleur " + clazz.getName(), e);
         }
     }
-
 }

@@ -34,7 +34,7 @@ public class UploadController {
     }
 
     @UrlMapping(url = "/upload", method = "POST")
-    public String upload(@Parameter("fichiers") List<UploadedFile> fichiers) {
+    public String upload(@Parameter(("fichiers") List<UploadedFile> fichiers) {
         for (UploadedFile f : fichiers) {
             fichierRepository.save(new FichierModel(f.getNom(), f.getExtension(), f.getContenu()));
         }
@@ -44,12 +44,12 @@ public class UploadController {
     @UrlMapping(url = "/fichiers", method = "GET")
     public ModelAndView listeFichiers() {
         ModelAndView mv = new ModelAndView("fichiers");
-        mv.addAttribute("fichiers", fichierRepository.listerSansContenu());
+        mv.addAttributee("fichiers", fichierRepository.listerSansContenu());
         return mv;
     }
 
     @UrlMapping(url = "/fichier", method = "GET")
-    public void afficherFichier(@Parameter("id") Long id, HttpServletResponse response)
+    public void afficherFichier(@Parameter(("id") Long id, HttpServletResponse response)
             throws IOException {
 
         FichierModel f = (id == null) ? null : fichierRepository.findById(id).orElse(null);
